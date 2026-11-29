@@ -136,6 +136,14 @@ batch run, or the lone ticket's in a solo run. This auto-walks ticket file → s
 every ticket in the batch shares the same epic/story ancestry, so this never repeats per ticket.
 Existing entries are a resume, not something to re-derive.
 
+**Missing notes are a stop, not an empty result.** Query the worktree's own copy of the vault (it
+was cut from the target branch). If the epic's folder or a ticket's own file isn't there, the
+epic's docs PR hasn't merged. Look for it (`gh pr list --search "<EPIC-KEY> in:title"`, or a
+`docs/<EPIC-KEY>-*` branch on origin). If found, check out its vault folder into this worktree
+(`git checkout origin/<docs-branch> -- <vault_path>/<company>/<EPIC-KEY>-<slug>`) so it ships with
+this build's PR, and say so in the ledger and PR description. If found nowhere, ask Saqib before
+building without the epic's notes.
+
 Also resolve each ticket's own blocker, if it carries a "blocked by" link (per `senior-engineer`'s
 blocker-link step) — a blocker is a sibling in the hierarchy, not an ancestor, so the walk-up above
 never surfaces it on its own. **Check the blocking ticket's own embedded description first** —
@@ -554,8 +562,15 @@ if wrong>`.
   menu, no waiting on the user's choice (this supersedes `finishing-a-development-branch`'s
   merge/push/keep menu; its test-green gate still applies, and if tests aren't green, fix first
   rather than opening a red PR). **One PR for the whole batch** — its description lists every child
-  ticket key it resolves. Update the ledger with the outcome; enrich the ticket's (and, for a
-  batch run, the Story's) `log-decision` entry; transition **every** ticket in the batch to "In
+  ticket key it resolves. Update the ledger with the outcome. **Before pushing, write one dated
+  `log-decision` entry per ticket in the batch — mandatory, not only for deviations:** Context =
+  the branch and ledger path; Decision = what was built and every call made during the build
+  (Saqib's rulings, renamed events, migration numbers, what was refused or deferred);
+  Consequences = follow-ups and what wasn't verified. For a batch run, also one entry in the
+  Story's (or, with no Story, the epic's) `scoping-calls.md` for cross-ticket calls. A ticket the
+  batch picked up mid-build with no vault file yet gets one created the same way. **Commit every
+  vault path `log-decision` returned in the build branch**, so the notes ride in this PR; after the
+  PR opens, add its number to each entry in one follow-up commit. Transition **every** ticket in the batch to "In
   Review" via the same direct REST + `.env` auth as Step 2/A6, looped over the set. **Frontend/shared
   batches only:** after several tickets have landed for this project, suggest (never force) running
   `impeccable extract` to consolidate repeated built patterns into `DESIGN.md`.

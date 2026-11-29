@@ -148,6 +148,24 @@ This doesn't reintroduce a flat index — the folder tree is still the real, aut
 these tables and parent lines just make that same hierarchy visible to Obsidian's graph and
 navigable by click, which folder nesting alone can't do.
 
+## Getting writes into git — the caller commits, every time
+
+When `vault_path` sits inside the project's git repo (e.g. `./Brain`), a vault write is not done
+until it is committed **and reaches the target branch through a PR**. A note left on a local disk,
+or on a branch that never gets a PR, is invisible to every later worktree, cloud session and
+`build` run (this is how SCRUM-418's notes went missing in tgc: written on a branch no PR ever
+carried, so all 13 builds started from a `dev` without them).
+
+- This skill writes files only; it never commits. It returns every path it touched (the written
+  file **and** any parent `## Children` / `project.md` row it updated) so the caller can stage
+  exactly those.
+- The caller commits them on the branch it is already working on, and that branch's PR carries
+  them. Each calling skill's own steps say which branch and PR (`define-epic` Step 7,
+  `senior-engineer` Step 11, `build` B9, `resolve-pr-comments`).
+- Called directly by Saqib with no branch in play: write, then commit on a
+  `docs/<key>-log-<what>` branch from the target branch and open a PR into it, unless Saqib says
+  to leave it uncommitted.
+
 ## Mode: query
 
 **Args:** one of `ticket: {epic key, story key or null, ticket key}`, `story: {epic key, story

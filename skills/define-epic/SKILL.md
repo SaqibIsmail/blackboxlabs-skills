@@ -122,6 +122,23 @@ Call `log-decision` (write, `level: epic`, `doc: scope`, `epic: {key: <from Step
 (and create the epic's `scoping-calls.md` alongside it, later) when it creates tickets against this
 epic.
 
+## Step 7 — Commit the vault and open the epic's docs PR
+
+When the vault is inside the git repo, the epic's notes must reach the target branch (e.g. `dev`)
+before anything is built, because every `build` worktree starts from that branch.
+
+1. Branch from the latest target branch: `docs/<EPIC-KEY>-scope-<slug>` (the repo's own branch
+   naming rule wins if it differs).
+2. Commit exactly the paths `log-decision` returned: the epic's `scope.md` and the `project.md`
+   `## Epics` row.
+3. Push and open a **draft** PR into the target branch, titled
+   `docs(brain): <EPIC-KEY> <epic title> scope`. Record the branch and PR in the hand-off.
+4. Hand that same branch to `senior-engineer`: it commits its spec, ticket notes and scoping calls
+   onto it, so the whole epic plan lands as one PR. If `senior-engineer` won't run now, hand the
+   PR to `resolve-pr-comments` here instead.
+
+Never leave the epic's notes only on a local disk or on a branch without a PR.
+
 ## Explicit defaults (chosen absent further user input — revisit if wrong)
 
 - Dedupe is best-effort and JQL-based on `issuetype = Epic` only — it does not search

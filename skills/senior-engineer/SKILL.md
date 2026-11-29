@@ -355,6 +355,20 @@ comment after the fact. Now, appending a dated entry to an already-existing stor
 and its path are already known from Step 9. Post a follow-up comment on the epic/ticket only if the
 entry is genuinely new information a reader wouldn't otherwise think to go looking for.
 
+## Step 11 — Commit the plan and get it onto the target branch
+
+Every file this run wrote — `specs/<feature>/` (spec, plan, tasks, mockups), `openspec/*` baselines,
+each ticket's vault file, `scoping-calls.md`, and the `## Children` rows `log-decision` added — goes
+into git before any ticket is built. `build` reads them from the target branch, so a ticket built
+before this PR merges starts blind.
+
+1. Commit on the epic's docs branch from `define-epic` Step 7 (`docs/<EPIC-KEY>-scope-<slug>`).
+   No such branch (the epic predates Step 7, or this is a re-plan)? Branch
+   `docs/<EPIC-KEY>-plan-<slug>` from the latest target branch.
+2. Push, open (or update) the PR into the target branch, mark it ready for review, and list every
+   ticket key it seeds in the description.
+3. Hand the PR to `resolve-pr-comments`. Tell Saqib the tickets shouldn't be built until it merges.
+
 ## Relationship to `assign-tasks`
 
 Replaces it. `assign-tasks`'s FE/BE bracket-tag convention operated on spec-kit's raw `tasks.md`
