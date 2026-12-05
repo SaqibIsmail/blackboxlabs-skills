@@ -64,6 +64,11 @@ Run `echo "$CLAUDE_CODE_REMOTE"` once.
 1. Resolve the PR: number, head branch, repo. Use `gh` (or `gh-axi` if present).
 2. Locate the working copy: the `--worktree` path if given, else check out the head branch in a
    fresh worktree. All fixes are committed to the PR's head branch and pushed.
+   **Orca present** (`command -v orca`): with no `--worktree`, first look for the Orca worktree
+   that already has the head branch (`orca worktree list --json`, or `orca reference find <PR URL>
+   --json`) and work there, so the fixes show up in the build's own sidebar entry. Make sure the
+   PR is linked to it: `orca reference add <PR URL> --worktree path:<path> --json` (existing links
+   are left unchanged). Only when no worktree has the branch, fall back to a fresh one as above.
 3. Read `PROJECT.md` (for the `log-decision` vault path and coding-standards doc routing).
 4. Collect the ticket keys: from `--tickets`, else parse them out of the PR description.
 
