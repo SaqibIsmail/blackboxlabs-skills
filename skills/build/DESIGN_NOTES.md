@@ -333,3 +333,18 @@ Fixes, all in `SKILL.md` now:
   shows something, never substitutes for looking).
 - B2 states explicitly that a `SKILL.md` process change mid-ticket forces a fresh B4a/B4b re-run
   under the updated steps, not an orchestrator hand-patch outside the loop.
+
+## Builds start in their own Orca worktree (2026-12-04)
+
+Saqib's standing rule, after the tgc SCRUM-435 build.
+
+**Orca worktrees.** B1 made that batch's worktree with raw `git worktree add` and ran the whole
+pipeline as subagents of the chat that called `/build`. The worktree had no Jira link and no chat
+of its own, so the build couldn't be followed from that worktree's sidebar in Orca. Now, when the
+`orca` CLI is present, B1 runs `orca worktree create` with `--reference` (the Jira browse URL),
+`--agent claude` and a `/build <KEY>` prompt, right after Step 2. The new chat runs everything from
+Step 1, and the calling chat only reports back. An existing worktree for the batch gets `orca
+reference add` + `orca agent launch` instead of a second checkout, and B9 links the PR with `orca
+reference add`. The native-tool / `git worktree add` path stays as the fallback for sessions with
+no Orca (cloud). Every flag was checked against `orca ... --help` and `orca skills get orca-cli`
+(Orca 1.4.290). A spike-only solo run still gets no worktree, since Branch A touches no git.
