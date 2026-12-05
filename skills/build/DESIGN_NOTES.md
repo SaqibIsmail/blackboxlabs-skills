@@ -334,9 +334,9 @@ Fixes, all in `SKILL.md` now:
 - B2 states explicitly that a `SKILL.md` process change mid-ticket forces a fresh B4a/B4b re-run
   under the updated steps, not an orchestrator hand-patch outside the loop.
 
-## Builds start in their own Orca worktree (2026-12-04)
+## Builds start in their own Orca worktree; B3.5 always runs, with mockup approval (2026-12-04)
 
-Saqib's standing rule, after the tgc SCRUM-435 build.
+Two standing rules from Saqib, same day, after the tgc SCRUM-435 build.
 
 **Orca worktrees.** B1 made that batch's worktree with raw `git worktree add` and ran the whole
 pipeline as subagents of the chat that called `/build`. The worktree had no Jira link and no chat
@@ -348,3 +348,10 @@ reference add` + `orca agent launch` instead of a second checkout, and B9 links 
 reference add`. The native-tool / `git worktree add` path stays as the fallback for sessions with
 no Orca (cloud). Every flag was checked against `orca ... --help` and `orca skills get orca-cli`
 (Orca 1.4.290). A spike-only solo run still gets no worktree, since Branch A touches no git.
+
+**B3.5.** It ran as a judgment call before, and a ticket that said "follow existing patterns" could
+talk a build out of it. Now it always runs for any batch with a `frontend`/`shared` ticket, and
+each UI mockup is rendered as HTML and approved by Saqib through `lavish-axi` (`npx -y lavish-axi
+<file>`, then `poll`) before any UI task starts. Backend tasks proceed while waiting. The CLI is
+called directly because a fresh worktree may not have the `lavish` skill. The poll runs as a
+tracked background job so the chat keeps building backend work and wakes on feedback.

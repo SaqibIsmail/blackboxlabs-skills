@@ -319,7 +319,8 @@ just that ticket's own task subset.
 this branch for the user: an irreversible/destructive op, a security-sensitive action, a side
 effect outside the worktree (push/merge/publish to shared state), or a plan so broken every path
 forward is a guess. Everything else is a judgment call, logged as `Ruling: <what> — <why> — <cost
-if wrong>`.
+if wrong>`. One standing gate sits outside that list: B3.5's mockup approval, which holds UI tasks
+only (backend work carries on). It is never waived by a Ruling.
 
 - **B1 — Worktree setup, once for the whole batch.** Two paths, picked by whether Orca is here:
   `command -v orca` succeeds (or `ORCA_*` env vars are set). A cloud session never has it.
@@ -414,6 +415,10 @@ if wrong>`.
   A Story in this pipeline already corresponds to one page/surface (its sibling tickets are that
   page's sections), so this now runs once at the start of the batch's Branch B phase, directly —
   no per-ticket cache round-trip needed within a single run.
+  - **Always run, never skipped as a Ruling** (Saqib's standing rule, 2026-12-04). Every step
+    below runs for any batch with a `frontend`/`shared` ticket, even when a ticket says "follow
+    existing patterns": the existing patterns are input to `shape` and the design read, not a
+    reason to skip them.
   - Run `impeccable context` once, at the start of this step. It loads whatever `PRODUCT.md`/
     `DESIGN.md`/surface-brief state already exists and returns directives saying what's missing or
     stale — this is the self-check already built into `impeccable` itself; `build` doesn't
@@ -450,6 +455,22 @@ if wrong>`.
     an invented value. Log the swap via `log-decision` citing both numbers. This does not replace
     B6's independent check below — a pairing can pass here and still get broken by how an
     implementer actually wires it up.
+  - **Mockup approval before any UI is built** (same standing rule). Render each UI mockup — one
+    per surface/section the batch builds, from the surface brief above, in the project's own
+    design system — as an HTML file at `specs/<feature>/mockups/<KEY>-<surface>.html`, so the
+    approved version ships with the PR. Open it for Saqib with `npx -y lavish-axi <file>`, then
+    wait for feedback with `npx -y lavish-axi poll <file>`. Call the CLI directly: the `lavish`
+    skill may not be installed in a fresh worktree (`npx -y lavish-axi --help` and `npx -y
+    lavish-axi design` give current guidance). Run the poll as a tracked background job (Bash
+    `run_in_background`, which wakes this chat when it returns), never `&` or `nohup`. Feedback →
+    revise the file and poll again; only an explicit approval unlocks UI work.
+    - **Backend may proceed meanwhile.** B4 works the queue's `backend` tasks, and the backend
+      half of `shared` tasks, first. No `frontend` task, and no frontend half of a `shared` task,
+      starts until Saqib approves its mockup.
+    - Record each approval (file path, date) in the ledger and via `log-decision` in the Story's
+      `scoping-calls.md`. B4a's frontend brief gets the approved mockup's path; B6 checks the
+      built UI against it.
+    - After approval the pipeline runs end to end: no further stop beyond the autonomy contract's.
   - `polish` (final alignment pass) is deferred to B6, not repeated per task.
   - **`extract`** doesn't belong here at all — it's a periodic, non-blocking suggestion at B9 once
     several tickets have landed.
@@ -466,7 +487,7 @@ if wrong>`.
     - `frontend` → the path to Step 9's `ecc-frontend-patterns.md`, `design-taste-frontend`'s own
       anti-slop rules doc, `impeccable`'s Commands table + `routing.md`, and B3.5's surface brief
       (design read + dial-set — this one is small enough to pass directly, it's the *output* of a
-      dedicated step, not a doc to re-read).
+      dedicated step, not a doc to re-read), plus the path of each mockup Saqib approved at B3.5.
     - `backend` → the path to Step 9's `ecc-backend-patterns.md`, `postgres-patterns`/
       `database-migrations`, `api-design`, `test-driven-development.md` (the real Iron Law,
       Red-Green-Refactor cycle, and Common Rationalizations table — vendored in full, not
@@ -747,7 +768,10 @@ if wrong>`.
 - Only four things pause Branch B for the user: an irreversible/destructive op, a
   security-sensitive action, a side effect outside the worktree (push/merge/publish to shared
   state), or a plan so broken every path forward is a guess. Everything else is a judgment call,
-  logged as a Ruling.
+  logged as a Ruling. Separately, B3.5's mockup approval holds UI tasks (never backend ones) until
+  Saqib approves each mockup in lavish-axi.
+- **B3.5 always runs for a batch with any `frontend`/`shared` ticket** — never skipped as a Ruling,
+  even when a ticket says "follow existing patterns" (Saqib's standing rule, 2026-12-04).
 - Ticket task-subset isolation (Step 5) and baseline-link loading (Step 7) prefer each ticket's own
   embedded `T0xx` list / baseline link when present, falling back to AC-text matching against
   `tasks.md`, or deriving the baseline path directly from the capability/component name, when a

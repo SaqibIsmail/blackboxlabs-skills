@@ -39,6 +39,9 @@ Run these once per repo, before using `/build` there.
   (B3.5's surface-brief + design-read step). Same external skills and install commands
   `build-frontend/SETUP.md` already documents, carried over unchanged — `build` forks the
   ticket-scoped content built on top of these, not the skills themselves.
+- **`lavish-axi`** — B3.5 opens each UI mockup for approval with `npx -y lavish-axi <file>` and
+  waits with `npx -y lavish-axi poll <file>`. Nothing to install (it runs through `npx`), and the
+  `lavish` skill isn't needed: a fresh worktree may not have it, so `build` calls the CLI directly.
 
 ## 2. Install the dependency skills
 
