@@ -88,6 +88,17 @@ Run `echo "$CLAUDE_CODE_REMOTE"` once.
 - **`true`, but no Atlassian connector tools in your tool list** → stop and tell the user to
   connect the Atlassian connector in claude.ai. Never ask for a token in chat.
 
+## Orca or Claude? Pick once, at the start
+
+Run `command -v orca` once (or check for `ORCA_*` env vars). A cloud session never has it.
+
+- **Found → Orca version.** Read `references/worktree-orca.md`. It covers B1 (run right after
+  Step 2, in a new Orca worktree with its own chat) and the B9 PR link.
+- **Not found → Claude version.** Read `references/worktree-claude.md`. B1 runs in this chat with
+  the native worktree tool, as before.
+
+Everything else in this skill is the same for both.
+
 ## Step 1 — Read `PROJECT.md`
 
 Read the project-root stub, then `<vault_path>/<company-slug>/project.md` for the rest — stack,
@@ -127,6 +138,9 @@ Check `issuetype`:
 - **Subtask / Task / Bug** → this is a **solo run**. The batch is that one ticket alone. Every step
   below still applies; a batch of one just means Step 4's ordering and the cross-ticket sharing in
   Steps 5–9 and Branch B are no-ops.
+
+**Orca version and the batch has any task/bug ticket? Do B1 now, before Step 3,** per
+`references/worktree-orca.md` ("When B1 runs").
 
 ## Step 3 — Query `log-decision`, once for the batch
 
@@ -314,15 +328,14 @@ just that ticket's own task subset.
 this branch for the user: an irreversible/destructive op, a security-sensitive action, a side
 effect outside the worktree (push/merge/publish to shared state), or a plan so broken every path
 forward is a guess. Everything else is a judgment call, logged as `Ruling: <what> — <why> — <cost
-if wrong>`.
+if wrong>`. One standing gate sits outside that list: B3.5's mockup approval, which holds UI tasks
+only (backend work carries on). It is never waived by a Ruling.
 
-- **B1 — Worktree setup, once for the whole batch.** Per `using-git-worktrees`: detect existing
-  isolation first (`GIT_DIR`/`GIT_COMMON`); if none, use this harness's own native worktree tool
-  (`EnterWorktree`/`ExitWorktree`) rather than raw `git worktree add`. Get consent before creating
-  one if no preference is already on record. **One worktree, one branch, for the entire batch** —
-  every child ticket's tasks commit to the same branch, so a Story-batch run produces exactly one
-  PR at B9, not one per ticket (a solo run's branch still covers just its one ticket, same as
-  before).
+- **B1 — Worktree setup, once for the whole batch.** Follow the version picked at the start:
+  `references/worktree-orca.md` (already done right after Step 2; the new Orca worktree's own chat
+  is the one running this) or `references/worktree-claude.md` (native worktree tool, in this chat).
+  Both keep **one worktree, one branch, for the entire batch**, so a Story-batch run produces
+  exactly one PR at B9, not one per ticket.
 - **B2 — Ledger init, check for a resume first.** The ledger lives at the *committed* path
   `.build/<story-key-or-ticket-key>/progress.md`, not worktree-scratch — check whether it already
   exists before creating it. If it does (a prior session was interrupted, or this batch is being
@@ -357,6 +370,10 @@ if wrong>`.
   A Story in this pipeline already corresponds to one page/surface (its sibling tickets are that
   page's sections), so this now runs once at the start of the batch's Branch B phase, directly —
   no per-ticket cache round-trip needed within a single run.
+  - **Always run, never skipped as a Ruling** (Saqib's standing rule, 2026-12-04). Every step
+    below runs for any batch with a `frontend`/`shared` ticket, even when a ticket says "follow
+    existing patterns": the existing patterns are input to `shape` and the design read, not a
+    reason to skip them.
   - Run `impeccable context` once, at the start of this step. It loads whatever `PRODUCT.md`/
     `DESIGN.md`/surface-brief state already exists and returns directives saying what's missing or
     stale — this is the self-check already built into `impeccable` itself; `build` doesn't
@@ -393,6 +410,22 @@ if wrong>`.
     an invented value. Log the swap via `log-decision` citing both numbers. This does not replace
     B6's independent check below — a pairing can pass here and still get broken by how an
     implementer actually wires it up.
+  - **Mockup approval before any UI is built** (same standing rule). Render each UI mockup — one
+    per surface/section the batch builds, from the surface brief above, in the project's own
+    design system — as an HTML file at `specs/<feature>/mockups/<KEY>-<surface>.html`, so the
+    approved version ships with the PR. Open it for Saqib with `npx -y lavish-axi <file>`, then
+    wait for feedback with `npx -y lavish-axi poll <file>`. Call the CLI directly: the `lavish`
+    skill may not be installed in a fresh worktree (`npx -y lavish-axi --help` and `npx -y
+    lavish-axi design` give current guidance). Run the poll as a tracked background job (Bash
+    `run_in_background`, which wakes this chat when it returns), never `&` or `nohup`. Feedback →
+    revise the file and poll again; only an explicit approval unlocks UI work.
+    - **Backend may proceed meanwhile.** B4 works the queue's `backend` tasks, and the backend
+      half of `shared` tasks, first. No `frontend` task, and no frontend half of a `shared` task,
+      starts until Saqib approves its mockup.
+    - Record each approval (file path, date) in the ledger and via `log-decision` in the Story's
+      `scoping-calls.md`. B4a's frontend brief gets the approved mockup's path; B6 checks the
+      built UI against it.
+    - After approval the pipeline runs end to end: no further stop beyond the autonomy contract's.
   - `polish` (final alignment pass) is deferred to B6, not repeated per task.
   - **`extract`** doesn't belong here at all — it's a periodic, non-blocking suggestion at B9 once
     several tickets have landed.
@@ -409,7 +442,7 @@ if wrong>`.
     - `frontend` → the path to Step 9's `ecc-frontend-patterns.md`, `design-taste-frontend`'s own
       anti-slop rules doc, `impeccable`'s Commands table + `routing.md`, and B3.5's surface brief
       (design read + dial-set — this one is small enough to pass directly, it's the *output* of a
-      dedicated step, not a doc to re-read).
+      dedicated step, not a doc to re-read), plus the path of each mockup Saqib approved at B3.5.
     - `backend` → the path to Step 9's `ecc-backend-patterns.md`, `postgres-patterns`/
       `database-migrations`, `api-design`, `test-driven-development.md` (the real Iron Law,
       Red-Green-Refactor cycle, and Common Rationalizations table — vendored in full, not
@@ -570,7 +603,8 @@ if wrong>`.
   Story's (or, with no Story, the epic's) `scoping-calls.md` for cross-ticket calls. A ticket the
   batch picked up mid-build with no vault file yet gets one created the same way. **Commit every
   vault path `log-decision` returned in the build branch**, so the notes ride in this PR; after the
-  PR opens, add its number to each entry in one follow-up commit. Transition **every** ticket in the batch to "In
+  PR opens, add its number to each entry in one follow-up commit. **Orca version:** link the PR to
+  the worktree as soon as it opens, per `references/worktree-orca.md` ("B9"). Transition **every** ticket in the batch to "In
   Review" via the same direct REST + `.env` auth as Step 2/A6, looped over the set. **Frontend/shared
   batches only:** after several tickets have landed for this project, suggest (never force) running
   `impeccable extract` to consolidate repeated built patterns into `DESIGN.md`.
@@ -599,6 +633,10 @@ if wrong>`.
   `To Do` ticket is excluded too, since there's nothing finished yet to read.
 - **One worktree, one branch, one PR per batch** — a Story-batch run's every child ticket commits
   to the same branch and ships as one PR; a solo run's branch still covers just its one ticket.
+  Orca version: an Orca worktree with the batch key's Jira ticket linked and its own Claude chat
+  running the whole pipeline; the chat that called `/build` only creates it and reports back
+  (`references/worktree-orca.md`). Claude version (cloud sessions, or no Orca): the native worktree
+  tool, run from the calling chat as before (`references/worktree-claude.md`).
   Chosen because the same context-reuse argument for the implementer/reviewer applies to review
   overhead too — reviewing one coherent Story-sized PR beats reviewing N small ones that all touch
   the same page.
@@ -684,7 +722,10 @@ if wrong>`.
 - Only four things pause Branch B for the user: an irreversible/destructive op, a
   security-sensitive action, a side effect outside the worktree (push/merge/publish to shared
   state), or a plan so broken every path forward is a guess. Everything else is a judgment call,
-  logged as a Ruling.
+  logged as a Ruling. Separately, B3.5's mockup approval holds UI tasks (never backend ones) until
+  Saqib approves each mockup in lavish-axi.
+- **B3.5 always runs for a batch with any `frontend`/`shared` ticket** — never skipped as a Ruling,
+  even when a ticket says "follow existing patterns" (Saqib's standing rule, 2026-12-04).
 - Ticket task-subset isolation (Step 5) and baseline-link loading (Step 7) prefer each ticket's own
   embedded `T0xx` list / baseline link when present, falling back to AC-text matching against
   `tasks.md`, or deriving the baseline path directly from the capability/component name, when a

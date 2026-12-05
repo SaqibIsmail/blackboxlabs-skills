@@ -9,6 +9,12 @@ description: Use when starting feature work that needs isolation from current wo
 > pattern files in this same directory. `build`'s own `SKILL.md` cites this for its worktree setup
 > step (B1), preferring this harness's native worktree tool over the manual `git worktree add`
 > fallback documented here, per this file's own Step 1a priority order.
+>
+> **`build` override (2026-12-04):** when the `orca` CLI is present, `build` doesn't use this file
+> to create the worktree at all. B1 runs `orca worktree create` (Jira ticket linked, its own Claude
+> chat running the pipeline) and the calling chat stops there. This file still applies when Orca
+> is absent (cloud sessions), and its Step 0 detection still runs inside the new Orca chat, where
+> it finds the linked worktree and skips creation. The body below stays verbatim.
 
 # Using Git Worktrees
 

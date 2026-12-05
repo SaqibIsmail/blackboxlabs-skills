@@ -19,8 +19,12 @@ Run these once per repo, before using `/build` there.
   `curl -u "$JIRA_EMAIL:$JIRA_API_TOKEN" ".../rest/api/3/myself"` returns your real account before
   running `/build` for the first time.
 - **A worktree tool, for Branch B (task/bug tickets) only** — spike tickets (Branch A) never touch
-  git, so this isn't needed to run `build` against a research spike. Two ways to satisfy it,
+  git, so this isn't needed to run `build` against a research spike. Three ways to satisfy it,
   in priority order:
+  - **Orca** (`command -v orca`): B1 makes the batch's worktree with `orca worktree create`, links
+    its Jira ticket and starts a Claude chat in it that runs the whole pipeline. The repo is
+    registered with `orca repo add --path <repo>` the first time if it isn't already. Absent in
+    cloud sessions, which fall through to the next two.
   - This harness's own native worktree tool (commonly surfaced as `EnterWorktree`/`ExitWorktree`)
     — check your Claude Code client's own tool list; if present, nothing further to install.
   - No native tool available: the manual `git worktree add` fallback, fully documented in this
@@ -35,6 +39,9 @@ Run these once per repo, before using `/build` there.
   (B3.5's surface-brief + design-read step). Same external skills and install commands
   `build-frontend/SETUP.md` already documents, carried over unchanged — `build` forks the
   ticket-scoped content built on top of these, not the skills themselves.
+- **`lavish-axi`** — B3.5 opens each UI mockup for approval with `npx -y lavish-axi <file>` and
+  waits with `npx -y lavish-axi poll <file>`. Nothing to install (it runs through `npx`), and the
+  `lavish` skill isn't needed: a fresh worktree may not have it, so `build` calls the CLI directly.
 
 ## 2. Install the dependency skills
 

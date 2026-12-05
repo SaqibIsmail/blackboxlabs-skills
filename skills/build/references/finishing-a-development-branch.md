@@ -8,6 +8,12 @@ description: Use when implementation is complete, all tests pass, and you need t
 > reasoning as `using-git-worktrees.md` in this directory. `build`'s own `SKILL.md` cites this for
 > its Finish step (B9) — the real 3-option menu (merge locally / push+PR / keep-as-is) this file
 > presents is what `build` actually runs, not a paraphrase of it.
+>
+> **Orca note (2026-12-04):** an Orca-managed worktree (`orca worktree current --json` finds it)
+> lives under `.../worktrees/` too, so Step 6 below would match it. Never `git worktree remove` one;
+> Orca owns it, so removal is `orca worktree rm --worktree path:<path>`, and only once the work
+> has landed. `build` B9 keeps the worktree after opening the PR either way. The body below stays
+> verbatim.
 
 # Finishing a Development Branch
 
