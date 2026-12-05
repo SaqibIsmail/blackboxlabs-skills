@@ -120,7 +120,8 @@ false positives.
    check that is already green.
 4. Record the round in the ledger: findings, fix vs dispute, commit SHA.
 5. Call `log-decision` for each dispute and each non-obvious fix — this is what future rounds and
-   future PRs read as prior rationale.
+   future PRs read as prior rationale. Commit the vault paths it returns on the PR's own branch in
+   the same push as the round's fixes, so the rationale merges with the PR.
 
 Then return to Step 2 (wait for the new run, read the real result).
 
