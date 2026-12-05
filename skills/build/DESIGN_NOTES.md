@@ -348,6 +348,10 @@ reference add` + `orca agent launch` instead of a second checkout, and B9 links 
 reference add`. The native-tool / `git worktree add` path stays as the fallback for sessions with
 no Orca (cloud). Every flag was checked against `orca ... --help` and `orca skills get orca-cli`
 (Orca 1.4.290). A spike-only solo run still gets no worktree, since Branch A touches no git.
+Same day, Saqib asked for a separate Claude version and Orca version: `SKILL.md` checks for `orca`
+once at the start, like the cloud/Mac check, then follows `references/worktree-orca.md` or
+`references/worktree-claude.md`. It is one skill with one `/build` command, so the shared ~95% of
+the steps isn't duplicated.
 
 **B3.5.** It ran as a judgment call before, and a ticket that said "follow existing patterns" could
 talk a build out of it. Now it always runs for any batch with a `frontend`/`shared` ticket, and
